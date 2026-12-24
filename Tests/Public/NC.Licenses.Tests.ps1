@@ -815,3 +815,25 @@ Describe 'License assignment batching' {
         }
     }
 }
+
+Describe 'Get-TenantMsolAccountSku -Filter' {
+    BeforeEach {
+        Mock Write-NCMessage {}
+        Mock Get-LicenseCatalog { [pscustomobject]@{ Lookup = @{}; CustomLookup = @{} } }
+        Mock Get-LicenseDisplayName { "Display $SkuPartNumber" }
+        Mock Get-MgSubscribedSku {
+            @(
+                [pscustomobject]@{ SkuId = '00000000-0000-0000-0000-0000000000e3'; SkuPartNumber = 'SKU_ONE'; ConsumedUnits = 0 }
+                [pscustomobject]@{ SkuId = '00000000-0000-0000-0000-000000000002'; SkuPartNumber = 'SKU_E3'; ConsumedUnits = 0 }
+            )
+        }
+    }
+
+    It 'finds a license by its SkuId, ignoring case' {
+        (Get-TenantMsolAccountSku -Filter '00000000-0000-0000-0000-0000000000E3').SkuPartNumber | Should -Be 'SKU_ONE'
+    }
+
+    It 'does not match text that only appears inside a SkuId' {
+        (Get-TenantMsolAccountSku -Filter 'E3').SkuPartNumber | Should -Be 'SKU_E3'
+    }
+}
