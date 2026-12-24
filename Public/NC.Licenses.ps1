@@ -1142,7 +1142,7 @@ function Get-TenantMsolAccountSku {
     .PARAMETER ForceLicenseCatalogRefresh
         Force a fresh download of the cached license catalog before processing.
     .PARAMETER Filter
-        Filters the output to licenses whose name or SkuPartNumber contains the provided text.
+        Filters the output to licenses whose name or SkuPartNumber contains the provided text, or whose SkuId is the provided ID.
     .PARAMETER Domain
         Optional domain filter for sample users. When specified, sample users are limited to
         accounts whose Mail, UserPrincipalName, or ProxyAddresses belong to the selected domain.
@@ -1323,7 +1323,7 @@ function Get-TenantMsolAccountSku {
         if ($Filter) {
             $filterPattern = [regex]::Escape($Filter)
             $sorted = $sorted | Where-Object {
-                $_.Name -match $filterPattern -or $_.SkuPartNumber -match $filterPattern
+                $_.Name -match $filterPattern -or $_.SkuPartNumber -match $filterPattern -or "$($_.SkuId)" -eq $Filter
             }
 
             if (-not $sorted -or $sorted.Count -eq 0) {
